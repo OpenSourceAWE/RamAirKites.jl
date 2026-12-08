@@ -74,44 +74,35 @@ set.upwind_dir = UPWIND_DIR
 set.profile_law = PROFILE_LAW
 set.l_tether = TETHER_LENGTH
 
-# 1. system structure (loaded from exported YAML)
-import VortexStepMethod: VSMSettings
-
-sys_struct = if set.physical_model == "ram"
-    vsm_set_path = joinpath(get_data_path(), "vsm_settings.yaml")
-    vsm_set = VSMSettings(vsm_set_path; data_prefix=false)
-    load_sys_struct_from_yaml(
-        joinpath(get_data_path(), "ram_air_kite_export.yaml");
-        system_name="ram", set=set, vsm_set=vsm_set)
+# 1. system definition (loaded from exported YAML)
+sys, transforms = if set.physical_model == "ram"
+    load_authoring(joinpath(get_data_path(), "ram_air_kite_export.yaml"); set, name="ram")
 else
     create_sys_struct(set)
 end
 
-# 2. model
-sam = SymbolicAWEModel(set, sys_struct)
-
-# edit sys_struct before init!
-sys_struct.transforms[1].elevation = deg2rad(ELEVATION)
-sys_struct.wings[1].aero_z_offset = AERO_Z_OFFSET
-# sys_struct.tethers[:steering_left].init_stretch_frac = 1.005
-# sys_struct.tethers[:steering_right].init_stretch_frac = 1.005
-sys_struct.winches[:power_winch].brake = true
-# sys_struct.winches[:steering_right_winch].brake = true
-# sys_struct.winches[:steering_left_winch].brake = true
-
-for point in sam.sys_struct.points
-    point.body_frame_damping .= 0.0
+# edit the definition before the model is built from it
+transforms[1].elevation = deg2rad(ELEVATION)
+wing_model = sys.wings[1].model  # a WingModel is immutable: rebuild it with the offset
+sys.wings[1].model = WingModel(; (field => getfield(wing_model, field)
+    for field in fieldnames(WingModel))..., aero_z_offset=AERO_Z_OFFSET)
+sys.winches[:power_winch].brake = 1.0
+for point in sys.points
+    point.model isa PointModel && (point.body_frame_damping = 0.0)
 end
-for segment in sam.sys_struct.segments
+for segment in sys.segments
     segment.compression_frac = 0.01
 end
-for station in sam.sys_struct.stations
+for station in sys.spanwise_stations
     station.moment_frac = 0.0
 end
-
 depower = 0.01
-sys_struct.tethers[:steering_left].init_stretch_frac = 1.0 + depower
-sys_struct.tethers[:steering_right].init_stretch_frac = 1.0 + depower
+sys.tethers[:steering_left].init_stretch_frac = 1.0 + depower
+sys.tethers[:steering_right].init_stretch_frac = 1.0 + depower
+place!(sys, transforms)
+
+# 2. model
+sam = SymbolicAWEModel(set, sys; transforms)
 
 # 3. init
 @info "Initializing model..."
@@ -121,7 +112,7 @@ find_steady_state!(sam; dt=0.05, vsm_interval=7)
 toc("Steady state found after: ")
 
 # Plot initial configuration
-# fig = plot(sam.sys_struct)
+# fig = plot(sam)
 
 # Run heading-tracking simulation
 @info "Running simulation..."
@@ -135,8 +126,8 @@ sys_state.time = 0.0
 
 steady_torque = calc_steady_torque(sam)
 
-for station in sam.sys_struct.stations
-    station.damping = 200.0
+for station in eachindex(sam.definition.spanwise_stations)
+    set_run_value!(sam, :spanwise_stations, station, :damping, 200.0)
 end
 
 heading_pid = DiscretePID(; K=HEADING_P, Ti=HEADING_I, Td=HEADING_D, Ts=dt, umin=(-MAX_STEERING), umax=MAX_STEERING)
@@ -158,7 +149,7 @@ last_time = time()
 for step in 1:steps
         t = step * dt
 
-        current_heading = sam.sys_struct.wings[1].heading
+        current_heading = run_value(sam, :wings, 1, :heading)
         steering = heading_pid(0, current_heading, 0.0)
 
         # Cascaded position → speed → torque control
@@ -244,7 +235,7 @@ rms_azimuth = rad2deg(sqrt(mean(sl.azimuth .^ 2)))
 nothing
 
 # Interactive replay
-# replay(syslog, sam.sys_struct)
+# replay(syslog, sam)
 
 # RMS error, 13. June 2026: 0.39 ° 
 # PID gains: HEADING_P = 0.8, HEADING_I = 2.85, HEADING_D = 0.365

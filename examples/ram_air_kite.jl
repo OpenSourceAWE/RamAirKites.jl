@@ -74,44 +74,35 @@ set.upwind_dir = UPWIND_DIR
 set.profile_law = PROFILE_LAW
 set.l_tether = TETHER_LENGTH
 
-# 1. system structure (loaded from exported YAML)
-import VortexStepMethod: VSMSettings
-
-sys_struct = if set.physical_model == "ram"
-    vsm_set_path = joinpath(get_data_path(), "vsm_settings.yaml")
-    vsm_set = VSMSettings(vsm_set_path; data_prefix=false)
-    load_sys_struct_from_yaml(
-        joinpath(get_data_path(), "ram_air_kite_export.yaml");
-        system_name="ram", set=set, vsm_set=vsm_set)
+# 1. system definition (loaded from exported YAML)
+sys, transforms = if set.physical_model == "ram"
+    load_authoring(joinpath(get_data_path(), "ram_air_kite_export.yaml"); set, name="ram")
 else
-    create_sys_struct(set; prn=PRN)
+    create_sys_struct(set)
 end
 
-# 2. model
-sam = SymbolicAWEModel(set, sys_struct)
-
-# edit sys_struct before init!
-sys_struct.transforms[1].elevation = deg2rad(ELEVATION)
-sys_struct.wings[1].aero_z_offset = AERO_Z_OFFSET
-# sys_struct.tethers[:steering_left].init_stretch_frac = 1.005
-# sys_struct.tethers[:steering_right].init_stretch_frac = 1.005
-sys_struct.winches[:power_winch].brake = true
-# sys_struct.winches[:steering_right_winch].brake = true
-# sys_struct.winches[:steering_left_winch].brake = true
-
-for point in sam.sys_struct.points
-    point.body_frame_damping .= 0.0
+# edit the definition before the model is built from it
+transforms[1].elevation = deg2rad(ELEVATION)
+wing_model = sys.wings[1].model  # a WingModel is immutable: rebuild it with the offset
+sys.wings[1].model = WingModel(; (field => getfield(wing_model, field)
+    for field in fieldnames(WingModel))..., aero_z_offset=AERO_Z_OFFSET)
+sys.winches[:power_winch].brake = 1.0
+for point in sys.points
+    point.model isa PointModel && (point.body_frame_damping = 0.0)
 end
-for segment in sam.sys_struct.segments
+for segment in sys.segments
     segment.compression_frac = 0.01
 end
-for station in sam.sys_struct.stations
+for station in sys.spanwise_stations
     station.moment_frac = 0.0
 end
-
 depower = 0.01
-sys_struct.tethers[:steering_left].init_stretch_frac = 1.0 + depower
-sys_struct.tethers[:steering_right].init_stretch_frac = 1.0 + depower
+sys.tethers[:steering_left].init_stretch_frac = 1.0 + depower
+sys.tethers[:steering_right].init_stretch_frac = 1.0 + depower
+place!(sys, transforms)
+
+# 2. model
+sam = SymbolicAWEModel(set, sys; transforms)
 
 # 3. init
 @info "Initializing model..."
@@ -120,11 +111,12 @@ init!(sam; remake=REMAKE_CACHE, prn=PRN)
 find_steady_state!(sam; dt=0.05, vsm_interval=7)
 toc("Steady state found after: ")
 
-depower_len = sys_struct.tethers[:steering_left].len - sys_struct.tethers[:power_left].len
+depower_len = run_value(sam, :tethers, :steering_left, :len) -
+              run_value(sam, :tethers, :power_left, :len)
 @info "Depowered by $(round(depower_len; digits=2)) m"
 
 # Plot initial configuration
-fig = mcp.plot(sam.sys_struct)
+fig = mcp.plot(sam)
 
 # Run heading-tracking simulation
 @info "Running simulation..."
@@ -138,8 +130,8 @@ sys_state.time = 0.0
 
 steady_torque = calc_steady_torque(sam)
 
-for station in sam.sys_struct.stations
-    station.damping = 200.0
+for station in eachindex(sam.definition.spanwise_stations)
+    set_run_value!(sam, :spanwise_stations, station, :damping, 200.0)
 end
 
 heading_pid = DiscretePID(; K=HEADING_P, Ti=HEADING_I, Td=HEADING_D, Ts=dt,
@@ -169,7 +161,7 @@ for step in 1:steps
     t = step * dt
 
     target_heading = max_heading * sin(angular_freq * t)
-    current_heading = sam.sys_struct.wings[1].heading
+    current_heading = run_value(sam, :wings, 1, :heading)
     push!(heading_setpoint, target_heading)
 
     # Outer loop: heading PID outputs a steering position setpoint (delta-l)
@@ -270,7 +262,7 @@ if RECORD_VIDEO
     video_path = joinpath("output", "ram_air_kite_simulation.mp4")
     mkpath(dirname(video_path))
     @info "Recording video to $video_path (this may take a while)..."
-    SymbolicAWEModels.record(syslog, sam.sys_struct, video_path; framerate=Int(round(1 / DT)))
+    SymbolicAWEModels.record(syslog, sam, video_path; framerate=Int(round(1 / DT)))
 end
 if REPLAY_LOG
     # Interactive replay with frame skipping for faster playback
@@ -279,6 +271,6 @@ if REPLAY_LOG
     sub_data = collect(syslog.syslog[sub_idx])
     sub_syslog = StructArrays.StructArray(sub_data)
     sub_log = SysLog{length(first(sub_data).X)}("tmp_run_sub", syslog.colmeta, sub_syslog)
-    scene = SymbolicAWEModels.replay(sub_log, sam.sys_struct; replay_speed=2.0)
+    scene = SymbolicAWEModels.replay(sub_log, sam; replay_speed=2.0)
     display(GLMakie.Screen(), scene)
 end

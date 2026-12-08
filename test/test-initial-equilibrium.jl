@@ -13,10 +13,9 @@ tic()
 using Test
 using RamAirKite
 using SymbolicAWEModels
-using SymbolicAWEModels: update_sys_struct!
 using VortexStepMethod
 using LinearAlgebra
-include("wing_helpers.jl")
+include("ram_helpers.jl")
 toc()
 
 PHYSICAL_MODEL = "ram"      # Options: "ram", "simple_ram", "4_attach_ram"
@@ -41,49 +40,27 @@ set.profile_law = PROFILE_LAW
 set.l_tether = TETHER_LENGTH
 
 @testset "Initial equilibrium" begin
-    # 1. system structure
-    sys_struct = create_sys_struct(set::Settings)
-    toc("System structure created after: ")
-    @test sys_struct isa SystemStructure
-    @test sys_struct.wings[1].aero isa AbstractVSMAero
-    @test length(sys_struct.points) == 46
-    @test length(sys_struct.segments) == 46
-    @test length(sys_struct.tethers) == 4
-    @test all(t -> t.len ≈ TETHER_LENGTH, sys_struct.tethers)
-    @test length(sys_struct.winches) == 3
-    @test length(sys_struct.wings) == 1
-    @test placed_mass(sys_struct) ≈ set.mass
-    vsm_wing = sys_struct.wings[1].vsm_wing
-    @test section_area(vsm_wing.unrefined_sections) ≈ 4.76 atol=0.01
-    @test vsm_wing.span ≈ 3.29 atol=0.01
-    tf = sys_struct.transforms[1]
-    @test rad2deg(tf.elevation) ≈ set.elevation
+    # 1. system definition
+    sys, transforms = create_sys_struct(set::Settings)
+    toc("System definition created after: ")
+    @test sys isa SystemDefinition
+    @test length(sys.points) == 46
+    @test length(sys.segments) == 46
+    @test length(sys.tethers) == 4
+    @test all(t -> t.init_stretched_length ≈ TETHER_LENGTH, sys.tethers)
+    @test length(sys.winches) == 3
+    @test length(sys.wings) == 1
+    @test placed_mass(sys) ≈ set.mass
+    @test rad2deg(transforms[1].elevation) ≈ set.elevation
+
+    park_definition!(sys, transforms; elevation=ELEVATION, aero_z_offset=AERO_Z_OFFSET)
 
     # 2. model
-    sam = SymbolicAWEModel(set, sys_struct)
-
-    # edit sys_struct before init!
-    sys_struct.transforms[1].elevation = deg2rad(ELEVATION)
-    sys_struct.wings[1].aero_z_offset = AERO_Z_OFFSET
-    sys_struct.winches[:power_winch].brake = true
-    for point in sam.sys_struct.points
-        point.body_frame_damping .= 0.0
-    end
-    for segment in sam.sys_struct.segments
-        segment.compression_frac = 0.01 # relative compression stiffness
-    end
-    # set init_stretched_frac differently for the front and rear tethers
-    depower = 0.01
-    sys_struct.tethers[:steering_left].init_stretch_frac = 1.0 + depower
-    sys_struct.tethers[:steering_right].init_stretch_frac = 1.0 + depower
-
-    # Setting moment_frac = 0.0 means the moment pivot is at the leading edge. 
-    # This effectively zeros out the twist moments from tether forces 
-    # (since the moment arm about the LE is zero), which simplifies the initial 
-    # equilibrium search by removing twist dynamics as a degree of freedom.
-    for station in sam.sys_struct.stations
-        station.moment_frac = 0.0
-    end
+    sam = SymbolicAWEModel(set, sys; transforms)
+    @test sam.aero[1] isa AbstractVSMAero
+    vsm_wing = sam.aero[1].vsm_wing
+    @test section_area(vsm_wing.unrefined_sections) ≈ 4.76 atol=0.01
+    @test vsm_wing.span ≈ 3.29 atol=0.01
     toc("Model created after: ")
     # 3. init
     init!(sam; remake=REMAKE_CACHE)
@@ -100,22 +77,17 @@ set.l_tether = TETHER_LENGTH
     end
     toc("Stabilization done after: ")
 
-    # Sync integrator state → sys_struct fields
-    @assert sam.prob !== nothing "Expected sam.prob to be initialized"
-    @assert sam.integrator !== nothing "Expected sam.integrator to be initialized"
-    update_sys_struct!(sam.prob, sam.integrator, sam.sys_struct)
-
     # Angle of attack — using the geometric formula from update_sys_state!
     # (atan of apparent wind in body frame), without the twist correction
     # that wing.aoa includes. This matches the SysLog AoA used in plotting.
-    wing = sam.sys_struct.wings[1]
-    aoa_rad = atan(wing.va_b[3], wing.va_b[1])
+    va_b = run_value(sam, :wings, 1, :va_b)
+    aoa_rad = atan(va_b[3], va_b[1])
     aoa_deg = rad2deg(aoa_rad)
     @debug "Angle of attack (geometric): $(round(aoa_deg; digits=2))°"
     @test 2 < aoa_deg < 15
 
     # The kite should have settled: wing acceleration is very low at equilibrium.
-    acc_norm = norm(sam.sys_struct.wings[1].acc_w)
+    acc_norm = norm(run_value(sam, :wings, 1, :acc_w))
     @info "Wing acceleration magnitude: $(round(acc_norm; digits=4)) m/s²"
     @test acc_norm < 5.0
 end
