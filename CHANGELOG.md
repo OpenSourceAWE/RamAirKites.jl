@@ -35,8 +35,8 @@
   longer reads.
 - BREAKING: `plot`, `replay` and `record` on a `SystemStructure` need
   `MakieControlPlots` loaded, not just a Makie backend.
-- `data/ram_air_kite/ram_air_kite_export.yaml` replaces its `materials` block
-  with a `variables` mapping over the material columns, a wing no longer lists
+- `data/ram_air_kite/ram_air_kite_export.yaml` drops its `materials` block, its tethers
+  name the segments the file lists instead of generating their own, a wing no longer lists
   its `point_idxs`, and its bridle segments carry the `compression_frac` of 0.1
   that `create_ram_sys_struct` builds.
 - The wing carries the kite's 0.9 kg itself as `extra_mass` and its 16 points none,
