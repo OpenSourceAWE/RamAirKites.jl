@@ -4,7 +4,8 @@
 
 ### Changed
 - BREAKING: RamAirKite runs on SymbolicAWEModels `main` (0.20 line, KiteUtils 0.14,
-  KiteGeometry 0.7), installed as a branch source until the next release. A system is a
+  KiteGeometry 0.8), installed as a branch source until the next release, and depends on
+  KiteGeometry directly. A system is a
   KiteGeometry `SystemDefinition`: the factories and `create_sys_struct` return
   `(sys, transforms)`, built with `system_definition` and placed with `place!`, and a
   model is `SymbolicAWEModel(set, sys; transforms)`. Edit the definition before building

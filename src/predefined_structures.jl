@@ -7,8 +7,7 @@ models.
 """
 
 using SymbolicAWEModels: create_vsm_wing
-using SymbolicAWEModels.KiteGeometry: KiteGeometry, MaterialTable, expand_tether!,
-    line_segment, wing_origin
+using KiteGeometry: KiteGeometry, expand_tether!, line_segment, wing_origin
 
 # ==================== ROW HELPERS ==================== #
 
@@ -16,12 +15,12 @@ using SymbolicAWEModels.KiteGeometry: KiteGeometry, MaterialTable, expand_tether
     definition_rows()
 
 Empty rows of a definition being built, with the transform each point is in (`1` or
-`nothing`) and the materials its lines are made of.
+`nothing`).
 """
 definition_rows() = (; points=KiteGeometry.Point[],
     point_transforms=Union{Nothing, Int}[], segments=KiteGeometry.Segment[],
     stations=KiteGeometry.SpanwiseStation[], pulleys=KiteGeometry.Pulley[],
-    tethers=KiteGeometry.Tether[], materials=MaterialTable())
+    tethers=KiteGeometry.Tether[])
 
 """
     push_point!(rows, point, transform=nothing)
@@ -62,7 +61,7 @@ function add_tether!(rows, name, set::Settings, attach; z=[0,0,1], d_pos=zeros(3
     anchor_pos = find_axis_point(attach_pos, set.l_tether, z) .+ d_pos
     push_point!(rows, Point(; name=anchor, fixed=true, pos_ENU=anchor_pos), 1)
     push!(rows.tethers, expand_tether!(rows.points, rows.segments, rows.point_transforms,
-        name, attach, anchor, set.segments, set, rows.materials;
+        name, attach, anchor, set.segments, set;
         init=(; init_stretched_length=float(set.l_tether)), model=TetherModel(),
         segment_model=SegmentSpring(), diameter))
     return anchor
@@ -179,8 +178,8 @@ function add_bridle!(rows, wing, set::Settings, bridle_top, span_fracs, moment_f
              (9, 14, 2.0), (10, 13, 1.0), (11, 15, 2.0), (12, 17, 4.0), (13, 14, 1.0),
              (13, 15, 1.0), (14, 16, 2.0), (15, 16, 2.0), (15, 17, 2.0)]
     for (k, (i, j, rest_length)) in enumerate(lines)
-        push!(rows.segments, line_segment(Symbol(i_seg + k), (i_pnt + i, i_pnt + j), set,
-            rows.materials; rest_length, model=SegmentSpring(), bridle_kwargs(set)...))
+        push!(rows.segments, line_segment(Symbol(i_seg + k), (i_pnt + i, i_pnt + j), set;
+            rest_length, model=SegmentSpring(), bridle_kwargs(set)...))
     end
     for (i, j) in ((13, 14), (16, 17))
         push!(rows.pulleys, Pulley(; name=Symbol(length(rows.pulleys) + 1),
@@ -198,7 +197,7 @@ on a body carrying `set.mass`.
 function wing_definition(name, set::Settings, rows; winches, wing_model)
     wing = KiteGeometry.Wing(; name=:wing, pos_ENU=zeros(3), body=:wing, model=wing_model)
     body = Body(; name=:wing, pos_ENU=zeros(3), extra_mass=float(set.mass))
-    return system_definition(name, set; rows.points, rows.segments, rows.materials,
+    return system_definition(name, set; rows.points, rows.segments,
         spanwise_stations=rows.stations, rows.pulleys, rows.tethers, winches,
         wings=[wing], bodies=[body])
 end
@@ -320,7 +319,7 @@ function create_simple_ram_sys_struct(set::Settings)
     diameters = 0.001 .* [set.power_tether_diameter, set.power_tether_diameter,
                           set.steering_tether_diameter, set.steering_tether_diameter]
     for (i, diameter) in enumerate(diameters)
-        push!(rows.segments, line_segment(Symbol(i), (i, i + 4), set, rows.materials;
+        push!(rows.segments, line_segment(Symbol(i), (i, i + 4), set;
                                           model=SegmentSpring(), diameter))
         push!(rows.tethers, Tether(; name=Symbol(i), segments=[i],
                                    init_stretched_length=float(set.l_tether)))
@@ -363,8 +362,8 @@ function create_tether_sys_struct(set::Settings)
         Winch(; name=:steering_right_winch, tethers=[:steering_right],
               winch_point=steering_right_anchor, model=WinchModel(; brake=1.0))
     ]
-    sys = system_definition("tether", set; rows.points, rows.segments, rows.materials,
-                            rows.tethers, winches)
+    sys = system_definition("tether", set; rows.points, rows.segments, rows.tethers,
+                            winches)
     return placed(sys, set, rows, steering_right_anchor; rot_point=[1 => 1.0], body=nothing)
 end
 

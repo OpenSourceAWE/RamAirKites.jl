@@ -2,7 +2,7 @@
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "39f5b7b65275c36aba7e75721f68ad711a5c08e5"
+project_hash = "85000bfbaaea59a088d6056f3fe138571ed64de9"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -1674,10 +1674,11 @@ version = "0.6.13"
 
 [[deps.KiteGeometry]]
 deps = ["JSON", "KiteUtils", "LinearAlgebra", "OrderedCollections", "SHA", "StaticArrays", "YAML"]
-git-tree-sha1 = "32ab58bf1f31477e2533e22da13efb5f1ad1977e"
-registries = "General"
+git-tree-sha1 = "059c7afb92130791387b00f54b377ef034db70ad"
+repo-rev = "agent/RamAirKites.jl-51"
+repo-url = "https://github.com/OpenSourceAWE/KiteGeometry.jl"
 uuid = "941ca69c-4b42-4a27-9601-abc4d37bf99e"
-version = "0.7.2"
+version = "0.8.0"
 
 [[deps.KiteUtils]]
 deps = ["Arrow", "CSV", "DocStringExtensions", "LinearAlgebra", "OrderedCollections", "Parameters", "Parsers", "Pkg", "PrecompileTools", "RecursiveArrayTools", "ReferenceFrameRotations", "Rotations", "StaticArrays", "StructArrays", "StructTypes", "YAML"]
@@ -2745,7 +2746,7 @@ uuid = "3fa0cd96-eef1-5676-8a61-b3b8758bbffb"
 version = "1.11.0"
 
 [[deps.RamAirKite]]
-deps = ["KiteUtils", "LinearAlgebra", "SymbolicAWEModels", "VortexStepMethod"]
+deps = ["KiteGeometry", "KiteUtils", "LinearAlgebra", "SymbolicAWEModels", "VortexStepMethod"]
 path = "."
 uuid = "7ebed07a-3d9a-4117-97d2-0a397f5b89df"
 version = "0.1.0"
@@ -3452,8 +3453,8 @@ version = "0.2.8"
 
 [[deps.SymbolicAWEModels]]
 deps = ["ADTypes", "AtmosphericModels", "ControlSystemsBase", "DataInterpolations", "Dates", "DocStringExtensions", "ForwardDiff", "KiteGeometry", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "LinearSolve", "Logging", "ModelingToolkit", "NonlinearSolve", "NonlinearSolveQuasiNewton", "OrderedCollections", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "OrdinaryDiffEqNonlinearSolve", "Parameters", "Pkg", "PrecompileTools", "Printf", "RecipesBase", "Reexport", "SHA", "Serialization", "SparseArrays", "StaticArrays", "Statistics", "SteadyStateDiffEq", "Suppressor", "SymbolicIndexingInterface", "SymbolicUtils", "Symbolics", "TOML", "Timers", "UnPack", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "407b389fdf86437915efbf1684a5a7d338e0d4ee"
-repo-rev = "main"
+git-tree-sha1 = "e0a25b3809d56ae37d34e5b52999cdc0c8296e5f"
+repo-rev = "agent/RamAirKites.jl-51"
 repo-url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"
 uuid = "9c9a347c-5289-41db-a9b9-25ccc76c3360"
 version = "0.20.0"
