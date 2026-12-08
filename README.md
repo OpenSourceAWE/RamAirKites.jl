@@ -14,14 +14,14 @@ RamAirKite.jl provides model setup utilities, simulation functions, and configur
 It is suggested to install this package from git:
 ```bash
 git clone https://github.com/OpenSourceAWE/RamAirKite.jl.git
-cd RamAirKite.jl/bin
-./install
+cd RamAirKite.jl
+./bin/install
 ```
-After the installation, launch Julia with
+This installs the package versions the tracked manifest for your Julia version names and changes nothing outside the repository; `./bin/install --update` updates them instead. Launch Julia with
 ```
-cd ..
 ./bin/run_julia
 ```
+which loads [Revise](https://github.com/timholy/Revise.jl) when it is installed in your global environment.
 and then, in the Julia REPL run the example with
 ```julia
 include("examples/ram_air_kite.jl")
