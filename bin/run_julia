@@ -23,7 +23,7 @@ if [[ $julia_major == "1.1" ]]; then
 fi
 
 
-julia_init='using Revise; '
+julia_init='isnothing(Base.find_package("Revise")) || @eval using Revise; '
 
 if [[ ${#julia_extra_args[@]} -gt 0 ]]; then
     JULIA_ARGS=("${julia_extra_args[@]}")

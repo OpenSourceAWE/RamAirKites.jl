@@ -20,7 +20,7 @@ jobs:
   test:
     name: Julia ${{ matrix.version }} — ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       DISPLAY: ':99'
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -50,7 +50,13 @@ jobs:
         run: |
           Xvfb :99 -screen 0 1280x1024x24 &
 
-      - uses: julia-actions/julia-buildpkg@v1
+      - name: Install with bin/install
+        run: ./bin/install -y
+
+      - name: Check the install changed nothing tracked
+        run: |
+          cmp Manifest-v${{ matrix.version }}.toml Manifest-v${{ matrix.version }}.toml.default
+          git diff --exit-code
 
       - uses: julia-actions/julia-runtest@v1
         with:

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- `bin/install` installs exactly what the tracked manifest names, without resolving or updating the registry, and changes nothing outside the repository: it no longer switches the `juliaup` default, adds Revise to the global environment or an alias to `~/.bashrc`. `bin/run_julia` loads Revise only when it is installed.
 - Julia 1.11 is no longer supported: the package installs on Julia 1.12 and 1.13,
   the two versions CI tests.
 - BREAKING: `SymbolicAWEModels` compat is `0.19`, with VortexStepMethod 6 and
