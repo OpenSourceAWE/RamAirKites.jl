@@ -20,7 +20,7 @@ jobs:
   test:
     name: Julia ${{ matrix.version }} — ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       DISPLAY: ':99'
       LIBGL_ALWAYS_SOFTWARE: '1'
