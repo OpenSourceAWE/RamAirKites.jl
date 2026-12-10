@@ -14,7 +14,6 @@ using Test
 using RamAirKite
 using SymbolicAWEModels
 using SymbolicAWEModels: Settings
-import VortexStepMethod: VSMSettings
 toc()
 
 @info "Setting up YAML smoke test..."
@@ -28,87 +27,43 @@ let
     set.l_tether = 50.0
 
     @testset "YAML Load Smoke Test" begin
-        # Load VSM settings
-        vsm_set_path = joinpath(get_data_path(), "vsm_settings.yaml")
-        vsm_set = VSMSettings(vsm_set_path; data_prefix=false)
-
-        # Load system structure from exported YAML
-        sys_struct = load_sys_struct_from_yaml(
-            joinpath(get_data_path(), "ram_air_kite_export.yaml");
-            system_name="ram", set=set, vsm_set=vsm_set)
+        sys, transforms = load_authoring(
+            joinpath(get_data_path(), "ram_air_kite_export.yaml"); set, name="ram")
 
         toc("YAML loaded after: ")
-        @test sys_struct isa SystemStructure
-        @test sys_struct.name == "ram"
-
-        # Basic structural invariants
-        @test length(sys_struct.points) > 0
-        @test length(sys_struct.segments) > 0
-        @test length(sys_struct.tethers) > 0
-        @test length(sys_struct.wings) > 0
-        @test length(sys_struct.stations) > 0
+        @test sys isa SystemDefinition
+        @test sys.metadata.name == "ram"
 
         # Expected quantities from the exported model
-        @test length(sys_struct.points) == 46
-        @test length(sys_struct.segments) == 46
-        @test length(sys_struct.tethers) == 4
-        @test length(sys_struct.winches) == 3
-        @test length(sys_struct.wings) == 1
-        @test length(sys_struct.stations) == 4
-        @test length(sys_struct.pulleys) == 4
-        @test length(sys_struct.transforms) == 1
+        @test length(sys.points) == 46
+        @test length(sys.segments) == 46
+        @test length(sys.tethers) == 4
+        @test length(sys.winches) == 3
+        @test length(sys.wings) == 1
+        @test length(sys.spanwise_stations) == 4
+        @test length(sys.pulleys) == 4
+        @test length(transforms) == 1
 
-        # Verify all point references in segments resolve correctly
-        for seg in sys_struct.segments
-            @test length(seg.point_idxs) == 2
-            @test seg.point_idxs[1] !== nothing
-            @test seg.point_idxs[2] !== nothing
+        # Every reference resolves to an index of its block
+        point_idxs = eachindex(sys.points)
+        @test all(segment -> all(in(point_idxs), segment.points), sys.segments)
+        @test all(tether -> tether.start_point in point_idxs &&
+                            tether.end_point in point_idxs, sys.tethers)
+        @test all(station -> all(in(point_idxs), station.points), sys.spanwise_stations)
+
+        # Components are found by name
+        for name in (:power_winch, :steering_left_winch, :steering_right_winch)
+            @test sys.winches[name].name == name
         end
-
-        # Verify tether references
-        for tether in sys_struct.tethers
-            @test tether.start_point_idx !== nothing
-            @test tether.end_point_idx !== nothing
+        for name in (:power_left, :power_right, :steering_left, :steering_right)
+            @test sys.tethers[name].name == name
         end
+        @test sys.points[:power_left_anchor].fixed
+        @test sys.points[:steering_right_point_2].name == :steering_right_point_2
 
-        # === Symbol-keyed lookup assertions ===
-        # NamedCollection on NamedTuple lookup (Symbol key)
-        @test sys_struct.winches[:power_winch] !== nothing
-        @test sys_struct.winches[:steering_left_winch] !== nothing
-        @test sys_struct.winches[:steering_right_winch] !== nothing
-
-        @test sys_struct.tethers[:power_left] !== nothing
-        @test sys_struct.tethers[:power_right] !== nothing
-        @test sys_struct.tethers[:steering_left] !== nothing
-        @test sys_struct.tethers[:steering_right] !== nothing
-
-        # Integer-keyed lookups
-        @test sys_struct.points[1] !== nothing
-        @test sys_struct.points[34] !== nothing
-        @test sys_struct.segments[1] !== nothing
-        @test sys_struct.segments[46] !== nothing
-        @test sys_struct.pulleys[1] !== nothing
-        @test sys_struct.pulleys[4] !== nothing
-        @test sys_struct.stations[1] !== nothing
-        @test sys_struct.stations[4] !== nothing
-        @test sys_struct.wings[1] !== nothing
-        @test sys_struct.transforms[1] !== nothing
-
-        # Symbol-keyed lookups for named points
-        @test sys_struct.points[:power_left_anchor] !== nothing
-        @test sys_struct.points[:steering_right_point_2] !== nothing
-
-        # Verify that Symbol keys from wings.point_idxs resolve correctly
-        for wing in sys_struct.wings
-            for ref in wing.station_refs
-                @test ref !== nothing
-                @test sys_struct.stations[ref] !== nothing
-            end
-            for ref in wing.transform_ref
-                @test ref !== nothing
-                @test sys_struct.transforms[ref] !== nothing
-            end
-        end
+        # The stations section the one wing, and the transform turns its body
+        @test all(station -> station.wing == 1, sys.spanwise_stations)
+        @test transforms[1].body == sys.wings[1].body
 
         @info "YAML export load smoke test passed."
     end

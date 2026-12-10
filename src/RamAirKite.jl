@@ -5,8 +5,8 @@
     RamAirKite
 
 Package for simulation of generic ram-air kites built on SymbolicAWEModels.jl.
-Provides model setup utilities, simulation functions, and configuration structs
-for "ram", "simple_ram", and "4_attach_ram" physical models.
+Provides the "ram", "simple_ram", "4_attach_ram" and "tether" system definitions and
+steering manoeuvres for them.
 
 Unlike V3Kite.jl which uses KCU-specific steering/depower percentages,
 RamAirKite uses generic 3-winch torque control.
@@ -17,24 +17,18 @@ using SymbolicAWEModels
 using VortexStepMethod
 using KiteUtils
 using LinearAlgebra
-using Statistics
-using UnPack
 
-# Re-export commonly used types from SymbolicAWEModels
-export SymbolicAWEModel, SystemStructure, Logger, SysState
-export load_sys_struct_from_yaml, set_data_path, get_data_path
-export init!, next_step!, update_sys_state!, log!, save_log, load_log
+# Re-export commonly used names from SymbolicAWEModels
+export SymbolicAWEModel, SystemDefinition, Logger, SysState
+export load_authoring, set_data_path, get_data_path
+export init!, next_step!, update_sys_state!, log!, save_log, load_log, place!
+export run_value, set_run_value!, segment_stretch_stats
 export find_steady_state!, sim_oscillate!
-export REFINE, QUATERNION
+export RIGID_DYNAMICS, PARTICLE_DYNAMICS
 
-# Include submodules
 include("predefined_structures.jl")
-include("model_setup.jl")
 include("simulation.jl")
 include("simulation_utils.jl")
-
-# Model setup exports
-export segment_stretch_stats
 
 # Predefined structure factory exports
 export create_ram_sys_struct, create_simple_ram_sys_struct
@@ -43,6 +37,6 @@ export create_sys_struct
 
 # Simulation exports
 export ram_air_data_path
-export sim_turn!, copy_to_simple!
+export sim_turn!
 
 end # module

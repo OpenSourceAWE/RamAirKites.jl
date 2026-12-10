@@ -3,6 +3,25 @@
 ## [Unreleased]
 
 ### Changed
+- BREAKING: RamAirKite runs on SymbolicAWEModels `main` (0.20 line, KiteUtils 0.14,
+  KiteGeometry 0.8), installed as a branch source until the next release, and depends on
+  KiteGeometry directly. A system is a
+  KiteGeometry `SystemDefinition`: the factories and `create_sys_struct` return
+  `(sys, transforms)`, built with `system_definition` and placed with `place!`, and a
+  model is `SymbolicAWEModel(set, sys; transforms)`. Edit the definition before building
+  the model and the run after `init!` with `run_value` and `set_run_value!`;
+  `sam.sys_struct` is gone. The examples load the YAML export with `load_authoring`.
+- BREAKING: `QUATERNION` and `REFINE` are no longer re-exported; the wing is
+  `RIGID_DYNAMICS`. `SystemStructure` and `load_sys_struct_from_yaml` are no longer
+  re-exported; `SystemDefinition`,
+  `load_authoring`, `place!`, `run_value`, `set_run_value!` and
+  `segment_stretch_stats` are.
+- BREAKING: removed `copy_to_simple!`, `calc_spring_props`, `step_response!` and
+  RamAirKite's own `segment_stretch_stats` (SymbolicAWEModels exports one taking the model). The
+  factories no longer take `prn`, `unit_stiffness` or `unit_damping`.
+- `sim_turn!` and `sim_oscillate!` take `y_op` and pass it to `sim!` with `lin_model`.
+- `data/ram_air_kite/system.yaml` names `vsm_settings.yaml` under `vsm_settings`.
+- The tests share the parked-kite setup in `park_definition!` (`test/ram_helpers.jl`).
 - Julia 1.11 is no longer supported: the package installs on Julia 1.12 and 1.13,
   the two versions CI tests.
 - BREAKING: `SymbolicAWEModels` compat is `0.19`, with VortexStepMethod 6 and
@@ -17,8 +36,8 @@
   longer reads.
 - BREAKING: `plot`, `replay` and `record` on a `SystemStructure` need
   `MakieControlPlots` loaded, not just a Makie backend.
-- `data/ram_air_kite/ram_air_kite_export.yaml` replaces its `materials` block
-  with a `variables` mapping over the material columns, a wing no longer lists
+- `data/ram_air_kite/ram_air_kite_export.yaml` drops its `materials` block, its tethers
+  name the segments the file lists instead of generating their own, a wing no longer lists
   its `point_idxs`, and its bridle segments carry the `compression_frac` of 0.1
   that `create_ram_sys_struct` builds.
 - The wing carries the kite's 0.9 kg itself as `extra_mass` and its 16 points none,

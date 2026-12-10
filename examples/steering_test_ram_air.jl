@@ -71,40 +71,35 @@ set.profile_law = 3
 set.l_tether = TETHER_LENGTH
 set.sample_freq = Int(round(1 / dt))
 
-# 1. system structure (loaded from exported YAML)
-import VortexStepMethod: VSMSettings
-
-sys_struct = if set.physical_model == "ram"
-    vsm_set_path = joinpath(get_data_path(), "vsm_settings.yaml")
-    vsm_set = VSMSettings(vsm_set_path; data_prefix=false)
-    load_sys_struct_from_yaml(
-        joinpath(get_data_path(), "ram_air_kite_export.yaml");
-        system_name="ram", set=set, vsm_set=vsm_set)
+# 1. system definition (loaded from exported YAML)
+sys, transforms = if set.physical_model == "ram"
+    load_authoring(joinpath(get_data_path(), "ram_air_kite_export.yaml"); set, name="ram")
 else
     create_sys_struct(set)
 end
 
-# 2. model
-sam = SymbolicAWEModel(set, sys_struct)
-
-# edit sys_struct before init!
-sys_struct.transforms[1].elevation = deg2rad(ELEVATION)
-sys_struct.wings[1].aero_z_offset = 1.0
-sys_struct.winches[:power_winch].brake = true
-
-for point in sam.sys_struct.points
-    point.body_frame_damping .= 0.0
+# edit the definition before the model is built from it
+transforms[1].elevation = deg2rad(ELEVATION)
+wing_model = sys.wings[1].model  # a WingModel is immutable: rebuild it with the offset
+sys.wings[1].model = WingModel(; (field => getfield(wing_model, field)
+    for field in fieldnames(WingModel))..., aero_z_offset=1.0)
+sys.winches[:power_winch].brake = 1.0
+for point in sys.points
+    point.model isa PointModel && (point.body_frame_damping = 0.0)
 end
-for segment in sam.sys_struct.segments
+for segment in sys.segments
     segment.compression_frac = 0.01
 end
-for station in sam.sys_struct.stations
+for station in sys.spanwise_stations
     station.moment_frac = 0.0
 end
-
 depower = 0.01
-sys_struct.tethers[:steering_left].init_stretch_frac = 1.0 + depower
-sys_struct.tethers[:steering_right].init_stretch_frac = 1.0 + depower
+sys.tethers[:steering_left].init_stretch_frac = 1.0 + depower
+sys.tethers[:steering_right].init_stretch_frac = 1.0 + depower
+place!(sys, transforms)
+
+# 2. model
+sam = SymbolicAWEModel(set, sys; transforms)
 
 # 3. init
 @info "Initializing model..."
@@ -119,8 +114,8 @@ sys_state.time = 0.0
 steady_torque = calc_steady_torque(sam)
 torque_damp = 0.9
 
-for station in sam.sys_struct.stations
-    station.damping = 200.0
+for station in eachindex(sam.definition.spanwise_stations)
+    set_run_value!(sam, :spanwise_stations, station, :damping, 200.0)
 end
 
 # Setup cascaded position→speed→torque PIDs
@@ -158,7 +153,7 @@ function simulate(sam, logger, steps; plot=false)
         if steering_active
             # heading is in [-π, π], 0 = pointing toward ground station
             last_heading = heading
-            heading = sam.sys_struct.wings[1].heading
+            heading = run_value(sam, :wings, 1, :heading)
             if heading > π
                 heading -= 2π
             end
@@ -216,7 +211,7 @@ function simulate(sam, logger, steps; plot=false)
         log!(logger, sys_state)
 
         # if plot && mod(i, 5) == 1
-        #     @printf "t=%.1f  heading=%.1f°  dl_setpoint=%.3f m  torque=%.1f N·m\n" t rad2deg(sam.sys_struct.wings[1].heading) steering_setpoint applied_torque
+        #     @printf "t=%.1f  heading=%.1f°  dl_setpoint=%.3f m  torque=%.1f N·m\n" t rad2deg(run_value(sam, :wings, 1, :heading)) steering_setpoint applied_torque
         # end
 
         if mod(i, 20) == 0

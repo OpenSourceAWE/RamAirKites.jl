@@ -14,7 +14,6 @@ using DataFrames, GeometryBasics, SymbolicAWEModels, YAML
 using GLMakie
 using LinearAlgebra
 using GeometryBasics: Point2f, Point3f
-using VortexStepMethod: VSMSettings
 using KiteUtils: set_data_path, get_data_path, Settings
 
 data_dir  = "ram_air_kite"
@@ -27,19 +26,19 @@ PULLEY_OFFSET = 0.07 # offset for pulley segments in X direction, also pulley ra
 REMOVE_GS = true # remove ground station tether segments (Frontline, Backline) and their bottom endpoints
 
 """
-    body_frame(sys::SystemStructure; verbose=true)
+    body_frame(sam::SymbolicAWEModel; verbose=true)
 
-Return the body reference frame of each wing, expressed in CAD coordinates,
-as a vector of named tuples `(name, origin, x, y, z)`. Uses `wing.pos_cad`
-for the origin and the columns of `wing.R_b_to_c` for the unit vectors.
-With `verbose=true` (default) the frames are also printed.
+Return the body reference frame of each wing of `sam`, expressed in CAD coordinates,
+as a vector of named tuples `(name, origin, x, y, z)`: the body origin and the columns of
+the body-to-CAD rotation. With `verbose=true` (default) the frames are also printed.
 """
-function body_frame(sys::SystemStructure; verbose=true)
-    frames = [(name = wing.name,
-               origin = Vector(wing.pos_cad),
-               x = Vector(wing.R_b_to_c[:, 1]),
-               y = Vector(wing.R_b_to_c[:, 2]),
-               z = Vector(wing.R_b_to_c[:, 3])) for wing in sys.wings]
+function body_frame(sam::SymbolicAWEModel; verbose=true)
+    frames = map(eachindex(sam.definition.wings)) do wing
+        R = run_value(sam, :wings, wing, :R_b_to_mesh)
+        (name = sam.definition.wings[wing].name,
+         origin = Vector(run_value(sam, :wings, wing, :mesh_origin_b)),
+         x = Vector(R[:, 1]), y = Vector(R[:, 2]), z = Vector(R[:, 3]))
+    end
     if verbose
         for frame in frames
             println("Body frame of wing $(frame.name) in CAD coordinates:")
@@ -547,10 +546,8 @@ if SHOW_3D
     if SHOW_BODY_FRAME
         set_data_path(data_path)
         set = Settings("system.yaml")
-        vsm_set = VSMSettings(joinpath(get_data_path(), "vsm_settings.yaml"); data_prefix=false)
-        sys_struct = load_sys_struct_from_yaml(
-            yaml_path; system_name=data_dir, set=set, vsm_set=vsm_set)
-        body_frames = body_frame(sys_struct; verbose=false)
+        sys, transforms = load_authoring(yaml_path; set, name=data_dir)
+        body_frames = body_frame(SymbolicAWEModel(set, sys; transforms); verbose=false)
     end
 
     # Show bridle with kite mesh overlay

@@ -18,17 +18,8 @@ cp(ram_air_data_path(), data_path; force=true)
 set_data_path(data_path)
 
 set = Settings("system.yaml")
-sam = SymbolicAWEModel(set, create_ram_sys_struct(set))
-
-tether_set = Settings("system.yaml")
-tether_set.physical_model = "tether"
-tether_sam = SymbolicAWEModel(tether_set, create_tether_sys_struct(tether_set))
-init!(tether_sam)
-
-simple_set = Settings("system.yaml")
-simple_set.physical_model = "simple_ram"
-simple_sam = SymbolicAWEModel(simple_set, create_simple_ram_sys_struct(simple_set))
-init!(simple_sam)
+sys, transforms = create_ram_sys_struct(set)
+sam = SymbolicAWEModel(set, sys; transforms)
 
 original_set = Settings("system.yaml")
 
@@ -74,11 +65,6 @@ end
         init!(sam)
         find_steady_state!(sam)
         test_for_peak_at_steering_freq(sam, 0.5)
-
-        init!(sam)
-        find_steady_state!(sam)
-        copy_to_simple!(sam, tether_sam, simple_sam)
-        test_for_peak_at_steering_freq(simple_sam, 0.5)
     end
 
     @testset "Turning simulation" begin
