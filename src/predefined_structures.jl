@@ -126,7 +126,7 @@ The VSM wing of `set`, built with the `vsm_settings.yaml` of the data path.
 function vsm_wing(set::Settings)
     vsm_set_path = joinpath(get_data_path(), "vsm_settings.yaml")
     vsm_set = VortexStepMethod.VSMSettings(vsm_set_path; data_prefix=false)
-    return create_vsm_wing(set, vsm_set; prn=false)
+    return create_vsm_wing(set, vsm_set)
 end
 
 """
