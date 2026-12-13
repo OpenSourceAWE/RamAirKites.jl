@@ -19,4 +19,4 @@ MakieControlPlots = "0.1.5"
 
 [sources]
 RamAirKite = {path = ".."}
-SymbolicAWEModels = {url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl", rev = "eac55a3957be8ff297b9315ed4d104e63fb9ba0c"}
+SymbolicAWEModels = {url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl", rev = "0d5282e7d1ecdb44a913f15c2c02e463823895a4"}
