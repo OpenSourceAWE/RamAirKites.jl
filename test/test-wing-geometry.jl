@@ -12,6 +12,7 @@ using LinearAlgebra
 using RamAirKite
 using SymbolicAWEModels
 using SymbolicAWEModels: Settings
+using RamAirKite.KiteGeometry: Pose, turned_position
 
 include("ram_helpers.jl")
 
@@ -47,6 +48,18 @@ let
         # the canopy mesh spreads the wing's mass over a span of 3.3 m
         @test all(>(0.05), principal_inertia(yaml_sys))
         @test principal_inertia(factory_sys) ≈ principal_inertia(yaml_sys) atol=1e-6
+    end
+
+    @testset "Each factory places its kite at the settings' elevation and azimuth" begin
+        for model in ("ram", "simple_ram", "4_attach_ram", "tether")
+            set.physical_model = model
+            sys, (transform,) = create_sys_struct(set)
+            kite = turned_position(Pose(sys), transform) -
+                   sys.points[transform.base_point].pos_ENU
+            @test atand(kite[3], norm(kite[1:2])) ≈ set.elevation atol=1e-6
+            @test atand(kite[2], kite[1]) ≈ set.azimuth atol=1e-6
+        end
+        set.physical_model = "ram"
     end
 end
 nothing

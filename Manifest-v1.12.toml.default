@@ -1484,9 +1484,11 @@ version = "0.6.13"
 
 [[deps.KiteGeometry]]
 deps = ["JSON", "KiteUtils", "LinearAlgebra", "OrderedCollections", "SHA", "StaticArrays", "YAML"]
-git-tree-sha1 = "27493d72778e3b0939299cea96c4e735b31174ad"
+git-tree-sha1 = "23c4a37c2ebc3c25b53cc1e8876b3cd1940bdfe1"
+repo-rev = "782b2edbd935d1f398bbaa8322b8b525c0f02b53"
+repo-url = "https://github.com/OpenSourceAWE/KiteGeometry.jl"
 uuid = "941ca69c-4b42-4a27-9601-abc4d37bf99e"
-version = "0.8.1"
+version = "0.8.2"
 
 [[deps.KiteUtils]]
 deps = ["Arrow", "CSV", "DocStringExtensions", "LinearAlgebra", "OrderedCollections", "Parameters", "Parsers", "Pkg", "PrecompileTools", "RecursiveArrayTools", "ReferenceFrameRotations", "Rotations", "StaticArrays", "StructArrays", "StructTypes", "YAML"]
