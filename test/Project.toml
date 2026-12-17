@@ -21,3 +21,4 @@ VortexStepMethod = "ed3cd733-9f0f-46a9-93e0-89b8d4998dd9"
 
 [sources]
 RamAirKite = {path = ".."}
+SymbolicAWEModels = {url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl", rev = "5abd3e766e5d8fc8baacc0714ba16e001fd8f3ac"}

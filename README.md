@@ -33,7 +33,7 @@ include("examples/ram_air_kite.jl")
 using RamAirKite
 using SymbolicAWEModels
 using GLMakie            # For visualization
-using MakieControlPlots  # Enables plot/replay/record on a SystemStructure
+using MakieControlPlots  # Enables plot/replay/record on a model
 
 # Configure settings
 set_data_path(ram_air_data_path())
@@ -42,11 +42,13 @@ set.physical_model = "ram"   # "ram", "simple_ram", or "4_attach_ram"
 set.v_wind = 15.51           # m/s
 set.l_tether = 50.0          # meters
 
-# 1. system structure  2. model  3. init
-sys_struct = create_sys_struct(set)
-sam = SymbolicAWEModel(set, sys_struct)
-# edit sys_struct here (transforms, tethers, group damping, ...) before init!
+# 1. system definition  2. model  3. init
+sys, transforms = create_sys_struct(set)
+# edit sys and transforms here (elevation, tethers, station damping, ...),
+# then place!(sys, transforms) before building the model
+sam = SymbolicAWEModel(set, sys; transforms)
 init!(sam)
+# after init!, read and write the run with run_value and set_run_value!
 ```
 
 See `examples/ram_air_kite.jl` for a full stepping loop with logging, steering,
@@ -82,38 +84,6 @@ The ram-air kite uses a 3-winch torque control system:
 3. **Steering Winch**: Differential steering control
 
 For simulation, the package provides sinusoidal steering oscillation via `sim_oscillate!()`, which applies torque inputs to create periodic left-right steering motions.
-
-## Configuration Options
-
-```julia
-RamAirSimConfig(
-    # Model selection
-    physical_model = "ram",              # Model variant
-    wing_type = QUATERNION,              # QUATERNION or REFINE
-
-    # Simulation parameters
-    sim_time = 10.0,                     # Total time [s]
-    dt = 0.05,                           # Time step [s]
-    vsm_interval = 3,                    # VSM update frequency
-
-    # Environment
-    v_wind = 15.51,                      # Wind speed [m/s]
-    upwind_dir = -90.0,                  # Upwind direction [deg]
-
-    # Initial conditions
-    tether_length = 50.0,                # Tether length [m]
-    elevation = nothing,                  # Elevation [deg] or nothing
-
-    # Steering control
-    steering_freq = 0.5,                 # Oscillation frequency [Hz]
-    steering_magnitude = 1.0,            # Torque magnitude [Nm]
-    steering_bias = 0.2,                 # Torque bias [Nm]
-
-    # Model options
-    remake_cache = false,                # Force rebuild cache
-    brake = true,                        # Winch brake engaged
-)
-```
 
 ## Running Examples
 

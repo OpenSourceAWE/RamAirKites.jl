@@ -16,33 +16,16 @@ set.v_wind = 12.51
 set.upwind_dir = -90.0
 set.l_tether = 50.0
 
-sys_struct = create_sys_struct(set)
-
-# Edit sys_struct before init
-sys_struct.transforms[1].elevation = deg2rad(74.0)
-sys_struct.winches[:power_winch].brake = true
-
-for point in sys_struct.points
-    point.body_frame_damping .= 0.0
-end
-for segment in sys_struct.segments
-    segment.compression_frac = 0.01
-end
-for station in sys_struct.stations
-    station.moment_frac = 0.0
-end
-
-depower = 0.01
-sys_struct.tethers[:steering_left].init_stretch_frac = 1.0 + depower
-sys_struct.tethers[:steering_right].init_stretch_frac = 1.0 + depower
-
-sam = SymbolicAWEModel(set, sys_struct)
+include(joinpath(@__DIR__, "ram_helpers.jl"))
+sys, transforms = create_sys_struct(set)
+park_definition!(sys, transforms; elevation=74.0)
+sam = SymbolicAWEModel(set, sys; transforms)
 
 init!(sam; remake=false)
 find_steady_state!(sam; dt=0.05, vsm_interval=7)
 
 # Warm up plotting
-fig = MakieControlPlots.plot(sam.sys_struct)
+fig = MakieControlPlots.plot(sam)
 
 # Run a short simulation to precompile the hot loop
 dt = 0.05
@@ -57,8 +40,8 @@ sys_state.time = 0.0
 
 steady_torque = calc_steady_torque(sam)
 
-for station in sam.sys_struct.stations
-    station.damping = 200.0
+for station in eachindex(sam.definition.spanwise_stations)
+    set_run_value!(sam, :spanwise_stations, station, :damping, 200.0)
 end
 
 heading_pid = DiscretePID(; K=0.8, Ti=2.85, Td=0.365, Ts=dt,
@@ -75,7 +58,7 @@ alpha = dt / (dt + SPEED_TAU)  # low-pass filter coefficient
 for step in 1:steps
     t = step * dt
 
-    current_heading = sam.sys_struct.wings[1].heading
+    current_heading = run_value(sam, :wings, 1, :heading)
     steering = heading_pid(0, current_heading, 0.0)
 
     # Cascaded position → speed → torque control

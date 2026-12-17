@@ -2,12 +2,6 @@
 ## System Structure ##########
 ##############################
 
-variables:
-  dyneema:
-    youngs_modulus: 55000000000.0
-    damping_per_stiffness: 0.00077
-    density: 724.0
-
 points:
   headers: [name, pos_cad, type, wing_idx, transform_idx, extra_mass, body_frame_damping, world_frame_damping, area, drag_coeff]
   data:
@@ -125,12 +119,12 @@ stations:
     - [4, [22, 23, 24, 25], DYNAMIC, 0.25, 50.0]
 
 tethers:
-  headers: [name, start_point, end_point, n_segments, youngs_modulus, damping_per_stiffness, density, diameter_mm, init_stretched_length]
+  headers: [name, segment_idxs, start_point, end_point, init_stretched_length]
   data:
-    - [power_left, 16, power_left_anchor, 3, dyneema, 2.0, 50.0]
-    - [power_right, 33, power_right_anchor, 3, dyneema, 2.0, 50.0]
-    - [steering_left, 17, steering_left_anchor, 3, dyneema, 1.0, 50.0]
-    - [steering_right, 34, steering_right_anchor, 3, dyneema, 1.0, 50.0]
+    - [power_left, [power_left_seg_1, power_left_seg_2, power_left_seg_3], 16, power_left_anchor, 50.0]
+    - [power_right, [power_right_seg_1, power_right_seg_2, power_right_seg_3], 33, power_right_anchor, 50.0]
+    - [steering_left, [steering_left_seg_1, steering_left_seg_2, steering_left_seg_3], 17, steering_left_anchor, 50.0]
+    - [steering_right, [steering_right_seg_1, steering_right_seg_2, steering_right_seg_3], 34, steering_right_anchor, 50.0]
 
 winches:
   headers: [name, tether_idxs, winch_point]
