@@ -34,7 +34,7 @@ end
     @testset "Oscillating simulation" begin
         function test_for_peak_at_steering_freq(sam, steering_freq)
             dt = 0.01
-            sl, _ = sim_oscillate!(sam; total_time=5.0, steering_freq, dt)
+            sl = sim_oscillate!(sam; total_time=5.0, steering_freq, dt)
             @test sl.syslog.elevation[begin] ≈ deg2rad(set.elevation) atol=1e-2
             @test sl.syslog.azimuth[begin] ≈ deg2rad(set.azimuth) atol=1e-2
             @test sl.syslog.heading[begin] ≈ deg2rad(set.heading) atol=1e-2
@@ -86,7 +86,7 @@ end
             init!(sam)
             find_steady_state!(sam)
             dt = 0.05
-            sl, _ = sim_turn!(sam; total_time=10.0, steering_time, steering_magnitude, dt)
+            sl = sim_turn!(sam; total_time=10.0, steering_time, steering_magnitude, dt)
             unwrap!(sl.syslog.heading)
             @test sl.syslog.heading[begin] ≈ 0.0 atol=1e-1
             return sl.syslog.heading[end]

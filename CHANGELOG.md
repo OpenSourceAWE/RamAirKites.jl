@@ -19,7 +19,8 @@
 - BREAKING: removed `copy_to_simple!`, `calc_spring_props`, `step_response!` and
   RamAirKite's own `segment_stretch_stats` (SymbolicAWEModels exports one taking the model). The
   factories no longer take `prn`, `unit_stiffness` or `unit_damping`.
-- `sim_turn!` and `sim_oscillate!` take `y_op` and pass it to `sim!` with `lin_model`.
+- BREAKING: `sim_turn!` and `sim_oscillate!` return only the log, not a tuple, and no longer
+  take `lin_model`, as `sim!` on SymbolicAWEModels `main` no longer does.
 - `data/ram_air_kite/system.yaml` names `vsm_settings.yaml` under `vsm_settings`.
 - The tests share the parked-kite setup in `park_definition!` (`test/ram_helpers.jl`).
 - Julia 1.11 is no longer supported: the package installs on Julia 1.12 and 1.13,

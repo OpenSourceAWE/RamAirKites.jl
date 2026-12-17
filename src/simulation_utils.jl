@@ -7,7 +7,7 @@ Steering manoeuvres of a three-winch ram-air kite.
 
 """
     sim_turn!(sam; dt, total_time, steering_time, steering_magnitude, vsm_interval, prn,
-              lin_model, y_op, torque_damp)
+              torque_damp)
 
 Run a turning maneuver simulation.
 
@@ -23,12 +23,11 @@ Applies a one-sided steering torque for `steering_time` seconds, then releases.
 - `steering_magnitude`: Torque magnitude [N·m]. Default 10.0.
 - `vsm_interval`: Steps between VSM updates. Default 3.
 - `prn`: Print performance summary. Default false.
-- `lin_model`: Optional `StateSpace` for linear comparison.
-- `y_op`: Operating point output vector, required with `lin_model`.
-- `torque_damp`: Torque damping coefficient. Default 0.9.
+- `torque_damp`: Share of the previous step's holding torque kept in each step's,
+  between 0 and 1. Default 0.9.
 
 # Returns
-- `(SysLog, Nothing)` or `(SysLog, SysLog)` when `lin_model` is provided.
+- `SysLog`: A log of the complete simulation.
 """
 function sim_turn!(
     sam::SymbolicAWEModel;
@@ -38,8 +37,6 @@ function sim_turn!(
     steering_magnitude=10.0,
     vsm_interval=3,
     prn=false,
-    lin_model=nothing,
-    y_op=nothing,
     torque_damp=0.9
 )
     steps = Int(round(total_time / dt))
@@ -54,13 +51,12 @@ function sim_turn!(
         end
     end
 
-    return sim!(sam, set_values; dt, total_time, vsm_interval, prn, lin_model, y_op,
-                torque_damp)
+    return sim!(sam, set_values; dt, total_time, vsm_interval, prn, torque_damp)
 end
 
 """
     sim_oscillate!(sam; dt, total_time, vsm_interval, steering_freq, steering_magnitude,
-                   bias, prn, lin_model, y_op, torque_damp)
+                   bias, prn, torque_damp)
 
 Run a simulation with sinusoidal steering oscillation.
 
@@ -78,12 +74,11 @@ Applies alternating left/right steering torque following a sine wave at
 - `steering_magnitude`: Peak steering torque magnitude [N·m]. Default 1.0.
 - `bias`: Constant torque bias added to the steering [N·m]. Default 0.0.
 - `prn`: Print performance summary. Default false.
-- `lin_model`: Optional `StateSpace` for linear comparison.
-- `y_op`: Operating point output vector, required with `lin_model`.
-- `torque_damp`: Torque damping coefficient. Default 0.9.
+- `torque_damp`: Share of the previous step's holding torque kept in each step's,
+  between 0 and 1. Default 0.9.
 
 # Returns
-- `(SysLog, Nothing)` or `(SysLog, SysLog)` when `lin_model` is provided.
+- `SysLog`: A log of the complete simulation.
 """
 function sim_oscillate!(
     sam::SymbolicAWEModel;
@@ -94,8 +89,6 @@ function sim_oscillate!(
     steering_magnitude=1.0,
     bias=0.0,
     prn=false,
-    lin_model=nothing,
-    y_op=nothing,
     torque_damp=0.9
 )
     steps = Int(round(total_time / dt))
@@ -109,6 +102,5 @@ function sim_oscillate!(
         set_values[step, :] = [0.0, steering, -steering]
     end
 
-    return sim!(sam, set_values; dt, total_time, vsm_interval, prn, lin_model, y_op,
-                torque_damp)
+    return sim!(sam, set_values; dt, total_time, vsm_interval, prn, torque_damp)
 end
