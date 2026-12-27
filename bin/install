@@ -48,7 +48,7 @@ if ! command -v juliaup &> /dev/null; then
     echo "Error: juliaup is not installed. Please install it first."
     case "$(uname -s)" in
         Linux|Darwin)
-            echo "  curl -fsSL https://install.julialang.org | sh -s -- --default-channel 1.12"
+            echo "  curl -fsSL https://install.julialang.org | sh -s -- --default-channel 1.13"
             ;;
         MINGW*|MSYS*|CYGWIN*)
             echo "  winget install --name Julia --id 9NJNWW8PVKMN -e -s msstore"
@@ -75,17 +75,17 @@ if (( _available_kb < _required_kb )); then
 fi
 unset _required_kb _available_kb _available_gb
 
-# Determine which Julia version to use (1.12 and 1.13 are supported).
+# Determine which Julia version to use (1.13 is supported).
 # Preserve a supported active Julia, only switch when unsupported.
 _desired_julia=$(julia --startup-file=no -e 'print("$(VERSION.major).$(VERSION.minor)")')
-if [[ "$_desired_julia" == "1.12" || "$_desired_julia" == "1.13" ]]; then
+if [[ "$_desired_julia" == "1.13" ]]; then
     echo "Using currently active Julia ${_desired_julia}..."
 else
-    echo "Current Julia ${_desired_julia} is unsupported; installing and activating Julia 1.12..."
-    juliaup add 1.12
-    juliaup default 1.12
-    _desired_julia="1.12"
-    echo "Julia 1.12 is now the default."
+    echo "Current Julia ${_desired_julia} is unsupported; installing and activating Julia 1.13..."
+    juliaup add 1.13
+    juliaup default 1.13
+    _desired_julia="1.13"
+    echo "Julia 1.13 is now the default."
 fi
 echo
 
@@ -114,12 +114,12 @@ fi
 
 echo "Detected Julia version: $julia_version (major: $julia_major)"
 
-# Only accept Julia 1.12 and 1.13
-if [[ $julia_major != "1.12" && $julia_major != "1.13" ]]; then
-    echo "Error: Julia $julia_major is not supported. Only Julia 1.12 and 1.13 are supported."
+# Only accept Julia 1.13
+if [[ $julia_major != "1.13" ]]; then
+    echo "Error: Julia $julia_major is not supported. Only Julia 1.13 is supported."
     echo "You can install and activate a supported Julia version with:"
-    echo "  juliaup add 1.12"
-    echo "  juliaup default 1.12"
+    echo "  juliaup add 1.13"
+    echo "  juliaup default 1.13"
     exit 1
 fi
 

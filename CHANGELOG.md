@@ -4,7 +4,7 @@
 
 ### Changed
 - BREAKING: RamAirKite runs on SymbolicAWEModels `main` (0.20 line, KiteUtils 0.14,
-  KiteGeometry 0.8.1), installed as a branch source until the next release, and depends on
+  KiteGeometry 0.8.3), installed as a branch source until the next release, and depends on
   KiteGeometry directly. A system is a
   KiteGeometry `SystemDefinition`: the factories and `create_sys_struct` return
   `(sys, transforms)`, built with `system_definition` and placed with `place!`, and a
@@ -23,8 +23,8 @@
   take `lin_model`, as `sim!` on SymbolicAWEModels `main` no longer does.
 - `data/ram_air_kite/system.yaml` names `vsm_settings.yaml` under `vsm_settings`.
 - The tests share the parked-kite setup in `park_definition!` (`test/ram_helpers.jl`).
-- Julia 1.11 is no longer supported: the package installs on Julia 1.12 and 1.13,
-  the two versions CI tests.
+- BREAKING: Julia 1.13 is required, as SymbolicAWEModels `main` requires it; 1.11 and 1.12
+  are no longer supported.
 - BREAKING: `SymbolicAWEModels` compat is `0.19`, with VortexStepMethod 6 and
   KiteUtils 0.13. It renames `groups` to `stations` and drops the `WING` and
   `QUASI_STATIC` dynamics types. A wing node is a `BODY_STATIC` point riding the
