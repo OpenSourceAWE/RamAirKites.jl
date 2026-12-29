@@ -40,8 +40,8 @@ sys_state.time = 0.0
 
 steady_torque = calc_steady_torque(sam)
 
-for station in eachindex(sam.definition.spanwise_stations)
-    set_run_value!(sam, :spanwise_stations, station, :damping, 200.0)
+for station in sam.spanwise_stations
+    station.damping = 200.0
 end
 
 heading_pid = DiscretePID(; K=0.8, Ti=2.85, Td=0.365, Ts=dt,
@@ -58,7 +58,7 @@ alpha = dt / (dt + SPEED_TAU)  # low-pass filter coefficient
 for step in 1:steps
     t = step * dt
 
-    current_heading = run_value(sam, :wings, 1, :heading)
+    current_heading = sam.wings[1].heading
     steering = heading_pid(0, current_heading, 0.0)
 
     # Cascaded position → speed → torque control

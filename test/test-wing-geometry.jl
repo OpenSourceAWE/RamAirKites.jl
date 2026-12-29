@@ -37,7 +37,7 @@ let
         factory_sys, factory_transforms = create_sys_struct(set)
         yaml_sam = SymbolicAWEModel(set, yaml_sys; transforms=yaml_transforms)
         factory_sam = SymbolicAWEModel(set, factory_sys; transforms=factory_transforms)
-        com_offset(sam) = run_value(sam, :bodies, 1, :extra_com_offset_b)
+        com_offset(sam) = sam.bodies[1].extra_com_offset_b
 
         @test yaml_sys.bodies[1].extra_mass ≈ set.mass
         @test factory_sys.bodies[1].extra_mass ≈ yaml_sys.bodies[1].extra_mass

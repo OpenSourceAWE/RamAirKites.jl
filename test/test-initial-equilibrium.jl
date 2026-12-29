@@ -80,14 +80,14 @@ set.l_tether = TETHER_LENGTH
     # Angle of attack — using the geometric formula from update_sys_state!
     # (atan of apparent wind in body frame), without the twist correction
     # that wing.aoa includes. This matches the SysLog AoA used in plotting.
-    va_b = run_value(sam, :wings, 1, :va_b)
+    va_b = sam.wings[1].va_b
     aoa_rad = atan(va_b[3], va_b[1])
     aoa_deg = rad2deg(aoa_rad)
     @debug "Angle of attack (geometric): $(round(aoa_deg; digits=2))°"
     @test 2 < aoa_deg < 15
 
     # The kite should have settled: wing acceleration is very low at equilibrium.
-    acc_norm = norm(run_value(sam, :wings, 1, :acc_w))
+    acc_norm = norm(sam.wings[1].acc_w)
     @info "Wing acceleration magnitude: $(round(acc_norm; digits=4)) m/s²"
     @test acc_norm < 5.0
 end

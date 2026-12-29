@@ -4,17 +4,18 @@
 
 ### Changed
 - BREAKING: RamAirKite runs on SymbolicAWEModels `main` (0.20 line, KiteUtils 0.14,
-  KiteGeometry 0.8.3), installed as a branch source until the next release, and depends on
+  KiteGeometry 0.8.4), installed as a branch source until the next release, and depends on
   KiteGeometry directly. A system is a
   KiteGeometry `SystemDefinition`: the factories and `create_sys_struct` return
   `(sys, transforms)`, built with `system_definition` and placed with `place!`, and a
   model is `SymbolicAWEModel(set, sys; transforms)`. Edit the definition before building
-  the model and the run after `init!` with `run_value` and `set_run_value!`;
+  the model, and read and set its values by field after `init!`:
+  `sam.wings[1].heading`, `sam.winches[:power_winch].brake = true`;
   `sam.sys_struct` is gone. The examples load the YAML export with `load_authoring`.
 - BREAKING: `QUATERNION` and `REFINE` are no longer re-exported; the wing is
   `RIGID_DYNAMICS`. `SystemStructure` and `load_sys_struct_from_yaml` are no longer
   re-exported; `SystemDefinition`,
-  `load_authoring`, `place!`, `run_value`, `set_run_value!` and
+  `load_authoring`, `place!` and
   `segment_stretch_stats` are.
 - BREAKING: removed `copy_to_simple!`, `calc_spring_props`, `step_response!` and
   RamAirKite's own `segment_stretch_stats` (SymbolicAWEModels exports one taking the model). The

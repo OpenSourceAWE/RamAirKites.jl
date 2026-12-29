@@ -33,10 +33,10 @@ as a vector of named tuples `(name, origin, x, y, z)`: the body origin and the c
 the body-to-CAD rotation. With `verbose=true` (default) the frames are also printed.
 """
 function body_frame(sam::SymbolicAWEModel; verbose=true)
-    frames = map(eachindex(sam.definition.wings)) do wing
-        R = run_value(sam, :wings, wing, :R_b_to_mesh)
-        (name = sam.definition.wings[wing].name,
-         origin = Vector(run_value(sam, :wings, wing, :mesh_origin_b)),
+    frames = map(sam.definition.wings, sam.wings) do row, wing
+        R = wing.R_b_to_mesh
+        (name = row.name,
+         origin = Vector(wing.mesh_origin_b),
          x = Vector(R[:, 1]), y = Vector(R[:, 2]), z = Vector(R[:, 3]))
     end
     if verbose

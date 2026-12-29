@@ -22,7 +22,7 @@ using LinearAlgebra
 export SymbolicAWEModel, SystemDefinition, Logger, SysState
 export load_authoring, set_data_path, get_data_path
 export init!, next_step!, update_sys_state!, log!, save_log, load_log, place!
-export run_value, set_run_value!, segment_stretch_stats
+export segment_stretch_stats
 export find_steady_state!, sim_oscillate!
 export RIGID_DYNAMICS, PARTICLE_DYNAMICS
 

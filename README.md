@@ -48,7 +48,9 @@ sys, transforms = create_sys_struct(set)
 # then place!(sys, transforms) before building the model
 sam = SymbolicAWEModel(set, sys; transforms)
 init!(sam)
-# after init!, read and write the run with run_value and set_run_value!
+# after init!, read and set values on the model:
+heading = sam.wings[1].heading
+sam.winches[:power_winch].brake = true
 ```
 
 See `examples/ram_air_kite.jl` for a full stepping loop with logging, steering,

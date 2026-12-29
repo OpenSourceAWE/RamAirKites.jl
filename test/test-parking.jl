@@ -83,8 +83,8 @@ set.l_tether = TETHER_LENGTH
 
     steady_torque = Ref(calc_steady_torque(sam))
 
-    for station in eachindex(sam.definition.spanwise_stations)
-        set_run_value!(sam, :spanwise_stations, station, :damping, 200.0)
+    for station in sam.spanwise_stations
+        station.damping = 200.0
     end
 
     heading_pid = DiscretePID(; K=0.7, Ti=0, Td=0.43, Ts=dt,
@@ -108,7 +108,7 @@ set.l_tether = TETHER_LENGTH
     for step in 1:steps
         t = step * dt
 
-        current_heading = run_value(sam, :wings, 1, :heading)
+        current_heading = sam.wings[1].heading
         steering = heading_pid(0, current_heading, 0.0)
 
         # Cascaded position → speed → torque control
@@ -132,13 +132,13 @@ set.l_tether = TETHER_LENGTH
 
         # Capture state at checkpoints
         if step == Int(round(10.0 / dt))
-            azimuth_at_10s[] = rad2deg(run_value(sam, :wings, 1, :azimuth))
-            elevation_at_10s[] = rad2deg(run_value(sam, :wings, 1, :elevation))
-            heading_at_10s[] = rad2deg(run_value(sam, :wings, 1, :heading))
+            azimuth_at_10s[] = rad2deg(sam.wings[1].azimuth)
+            elevation_at_10s[] = rad2deg(sam.wings[1].elevation)
+            heading_at_10s[] = rad2deg(sam.wings[1].heading)
         elseif step == Int(round(30.0 / dt))
-            azimuth_at_30s[] = rad2deg(run_value(sam, :wings, 1, :azimuth))
-            elevation_at_30s[] = rad2deg(run_value(sam, :wings, 1, :elevation))
-            heading_at_30s[] = rad2deg(run_value(sam, :wings, 1, :heading))
+            azimuth_at_30s[] = rad2deg(sam.wings[1].azimuth)
+            elevation_at_30s[] = rad2deg(sam.wings[1].elevation)
+            heading_at_30s[] = rad2deg(sam.wings[1].heading)
         end
     end
 

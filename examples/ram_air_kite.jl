@@ -111,8 +111,7 @@ init!(sam; remake=REMAKE_CACHE, prn=PRN)
 find_steady_state!(sam; dt=0.05, vsm_interval=7)
 toc("Steady state found after: ")
 
-depower_len = run_value(sam, :tethers, :steering_left, :len) -
-              run_value(sam, :tethers, :power_left, :len)
+depower_len = sam.tethers[:steering_left].len - sam.tethers[:power_left].len
 @info "Depowered by $(round(depower_len; digits=2)) m"
 
 # Plot initial configuration
@@ -130,8 +129,8 @@ sys_state.time = 0.0
 
 steady_torque = calc_steady_torque(sam)
 
-for station in eachindex(sam.definition.spanwise_stations)
-    set_run_value!(sam, :spanwise_stations, station, :damping, 200.0)
+for station in sam.spanwise_stations
+    station.damping = 200.0
 end
 
 heading_pid = DiscretePID(; K=HEADING_P, Ti=HEADING_I, Td=HEADING_D, Ts=dt,
@@ -161,7 +160,7 @@ for step in 1:steps
     t = step * dt
 
     target_heading = max_heading * sin(angular_freq * t)
-    current_heading = run_value(sam, :wings, 1, :heading)
+    current_heading = sam.wings[1].heading
     push!(heading_setpoint, target_heading)
 
     # Outer loop: heading PID outputs a steering position setpoint (delta-l)

@@ -114,8 +114,8 @@ sys_state.time = 0.0
 steady_torque = calc_steady_torque(sam)
 torque_damp = 0.9
 
-for station in eachindex(sam.definition.spanwise_stations)
-    set_run_value!(sam, :spanwise_stations, station, :damping, 200.0)
+for station in sam.spanwise_stations
+    station.damping = 200.0
 end
 
 # Setup cascaded position→speed→torque PIDs
@@ -153,7 +153,7 @@ function simulate(sam, logger, steps; plot=false)
         if steering_active
             # heading is in [-π, π], 0 = pointing toward ground station
             last_heading = heading
-            heading = run_value(sam, :wings, 1, :heading)
+            heading = sam.wings[1].heading
             if heading > π
                 heading -= 2π
             end
@@ -211,7 +211,7 @@ function simulate(sam, logger, steps; plot=false)
         log!(logger, sys_state)
 
         # if plot && mod(i, 5) == 1
-        #     @printf "t=%.1f  heading=%.1f°  dl_setpoint=%.3f m  torque=%.1f N·m\n" t rad2deg(run_value(sam, :wings, 1, :heading)) steering_setpoint applied_torque
+        #     @printf "t=%.1f  heading=%.1f°  dl_setpoint=%.3f m  torque=%.1f N·m\n" t rad2deg(sam.wings[1].heading) steering_setpoint applied_torque
         # end
 
         if mod(i, 20) == 0
