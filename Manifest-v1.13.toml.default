@@ -2,7 +2,7 @@
 
 julia_version = "1.13.6"
 manifest_format = "2.1"
-project_hash = "1110f85b05d217bf13845cfa7c7c08d3e6f260b2"
+project_hash = "62a4a666c7474a3bfe5d0967543077c755af02cc"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -3381,8 +3381,8 @@ version = "0.2.8"
 
 [[deps.SymbolicAWEModels]]
 deps = ["ADTypes", "AtmosphericModels", "DataInterpolations", "Dates", "DocStringExtensions", "ForwardDiff", "KiteGeometry", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "LinearSolve", "ModelingToolkit", "OrderedCollections", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "Parameters", "Pkg", "PrecompileTools", "Printf", "Reexport", "SHA", "Serialization", "SparseArrays", "StaticArrays", "Statistics", "Suppressor", "SymbolicIndexingInterface", "SymbolicUtils", "Symbolics", "TOML", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "849bb1f6bf4dac0f5ad8d93f406b85934d51f7d9"
-repo-rev = "4a9e93d9c2dce9ea227917bbfe80e37aeb79e86a"
+git-tree-sha1 = "e474d8883cda6c5b195faf16bba7abc1285ed15b"
+repo-rev = "f637929f862cac5ffcd4f4dd4d2a57c3ce015907"
 repo-url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"
 uuid = "9c9a347c-5289-41db-a9b9-25ccc76c3360"
 version = "0.20.0"
