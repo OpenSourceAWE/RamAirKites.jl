@@ -20,7 +20,7 @@ MakieControlPlots = "6d616b69-6563-4f6e-8472-6f6c706c6f74"
 RamAirKiteMakieExt = "MakieControlPlots"
 
 [sources]
-SymbolicAWEModels = {url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl", rev = "be9679e06aa68e24f911ec6d4f830895dc31e149"}
+SymbolicAWEModels = {url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl", rev = "b6fb2de110d0e0ddf11a9bfcdf13bee4b40023b7"}
 
 [compat]
 KiteGeometry = "0.8.5"
