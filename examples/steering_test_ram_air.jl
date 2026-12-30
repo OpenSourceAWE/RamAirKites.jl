@@ -40,7 +40,7 @@ ELEVATION = 76.5             # Initial elevation angle [deg]
 VSM_INTERVAL = 7             # VSM update interval (steps)
 OFFSET_DEG = 5.0             # Heading offset for direction reversal [deg]
 STEERING_SEQ = [0.1, -0.15, 0.25, -0.4, 0.5, -0.6, 0.7, -0.8, 0.9, -0.9, 1.1, -1.1] .* 0.4  # Steering setpoint sequence [m]
-STEERING_LIMIT = 0.075       # Minimum steering setpoint for analysis [m] 
+STEERING_LIMIT = 0.03        # Minimum steering line length difference for analysis [m]
 
 # Cascaded position → speed → torque PID parameters
 POSITION_P = 8.0             # Position PID proportional gain
@@ -372,9 +372,9 @@ end
 @info "Done!"
 
 # 50 m tether, 12.51 m/s wind, 76.5° elevation, 0.3 m max steering, 0.01 s timestep
-# Delay of turnrate: 2.17 s
-# Mean turnrate-law factor: 1.773 °/m ± 45.43 %
-# Mean turnrate-law factor: 0.0309 rad/m ± 45.43 %
+# Delay of turnrate: 2.34 s
+# Mean turnrate-law factor: 3.698 °/m ± 97.98 %
+# Mean turnrate-law factor: 0.0645 rad/m ± 97.98 %
 # Turn-rate law coefficients:
-#   c1 (steering gain): 0.06949
-#   c2 (pendulum stability): 9.646169
+#   c1 (steering gain): 0.067527
+#   c2 (pendulum stability): 10.451676
