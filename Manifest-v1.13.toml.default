@@ -2,7 +2,7 @@
 
 julia_version = "1.13.6"
 manifest_format = "2.1"
-project_hash = "e93f4b9060d82bab5e7f0a93d9dd19741bcac577"
+project_hash = "8db9146179010aee278a61f315145523a5b3a835"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -3620,10 +3620,10 @@ version = "1.29.0"
 
 [[deps.VortexStepMethod]]
 deps = ["Arrow", "Colors", "DefaultApplication", "DelimitedFiles", "DifferentiationInterface", "FiniteDiff", "ForwardDiff", "Interpolations", "LaTeXStrings", "LinearAlgebra", "Logging", "Measures", "NPZ", "NonlinearSolve", "Parameters", "Pkg", "PreallocationTools", "PrecompileTools", "Printf", "RecursiveArrayTools", "SciMLBase", "Serialization", "StaticArrays", "Statistics", "StructMapping", "Timers", "Xfoil", "YAML"]
-git-tree-sha1 = "35cc9cebd1606bddca7d467acc0eddde37563ac9"
+git-tree-sha1 = "543620e482c8ef9872433913e559528c9e1ac553"
 registries = "General"
 uuid = "ed3cd733-9f0f-46a9-93e0-89b8d4998dd9"
-version = "6.3.0"
+version = "6.3.1"
 weakdeps = ["MakieControlPlots"]
 
     [deps.VortexStepMethod.extensions]

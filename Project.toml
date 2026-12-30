@@ -26,4 +26,5 @@ SymbolicAWEModels = {url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.j
 KiteGeometry = "0.8.5"
 KiteUtils = "0.14"
 SymbolicAWEModels = "0.20"
+VortexStepMethod = "6.3.1"
 julia = "1.13"
