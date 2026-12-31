@@ -372,9 +372,9 @@ end
 @info "Done!"
 
 # 50 m tether, 12.51 m/s wind, 76.5° elevation, 0.3 m max steering, 0.01 s timestep
-# Delay of turnrate: 2.34 s
-# Mean turnrate-law factor: 3.698 °/m ± 97.98 %
-# Mean turnrate-law factor: 0.0645 rad/m ± 97.98 %
+# Delay of turnrate: 2.37 s
+# Mean turnrate-law factor: 3.722 °/m ± 97.93 %
+# Mean turnrate-law factor: 0.065 rad/m ± 97.93 %
 # Turn-rate law coefficients:
-#   c1 (steering gain): 0.067527
-#   c2 (pendulum stability): 10.451676
+#   c1 (steering gain): 0.069783
+#   c2 (pendulum stability): 11.228772
