@@ -3,14 +3,14 @@
 ## [Unreleased]
 
 ### Changed
-- BREAKING: RamAirKite runs on SymbolicAWEModels `main` (0.20 line), installed as a branch
-  source until the next release, with KiteUtils 0.14 and KiteGeometry 0.8.5, which it
-  depends on directly. A system is a KiteGeometry `SystemDefinition`: the factories and `create_sys_struct` return
-  `(sys, transforms)`, built with `system_definition` and placed with `place!`, and a
-  model is `SymbolicAWEModel(set, sys; transforms)`. Edit the definition before building
-  the model, and read and set its values by field after `init!`:
-  `sam.wings[1].heading`, `sam.winches[:power_winch].brake = true`;
-  `sam.sys_struct` is gone. The examples load the YAML export with `load_authoring`.
+- BREAKING: RamAirKite runs on SymbolicAWEModels 0.21, with KiteUtils 0.14,
+  VortexStepMethod 6.3.1 and KiteGeometry 0.8.5, which it depends on directly. A system is
+  a KiteGeometry `SystemDefinition`: the factories and `create_sys_struct` return `(sys,
+  transforms)`, built with `system_definition` and placed with `place!`, and a model is
+  `SymbolicAWEModel(set, sys; transforms)`. Edit the definition before building the model,
+  and read and set its values by field after `init!`: `sam.wings[1].heading`,
+  `sam.winches[:power_winch].brake = true`; `sam.sys_struct` is gone. The examples load
+  the YAML export with `load_authoring`.
 - BREAKING: `QUATERNION` and `REFINE` are no longer re-exported; the wing is
   `RIGID_DYNAMICS`. `SystemStructure` and `load_sys_struct_from_yaml` are no longer
   re-exported; `SystemDefinition`,
@@ -20,13 +20,12 @@
   RamAirKite's own `segment_stretch_stats` (SymbolicAWEModels exports one taking the model). The
   factories no longer take `prn`, `unit_stiffness` or `unit_damping`.
 - BREAKING: `sim_turn!` and `sim_oscillate!` return only the log, not a tuple, and no longer
-  take `lin_model`, as `sim!` on SymbolicAWEModels `main` no longer does.
+  take `lin_model`, as `sim!` in SymbolicAWEModels 0.21 no longer does.
 - `data/ram_air_kite/system.yaml` names `vsm_settings.yaml` under `vsm_settings`.
 - The tests share the parked-kite setup in `park_definition!` (`test/ram_helpers.jl`).
-- BREAKING: Julia 1.13 is required, as SymbolicAWEModels `main` requires it; 1.11 and 1.12
+- BREAKING: Julia 1.13 is required, as SymbolicAWEModels 0.21 requires it; 1.11 and 1.12
   are no longer supported.
-- BREAKING: `SymbolicAWEModels` compat is `0.19`, with VortexStepMethod 6 and
-  KiteUtils 0.13. It renames `groups` to `stations` and drops the `WING` and
+- BREAKING: SymbolicAWEModels renames `groups` to `stations` and drops the `WING` and
   `QUASI_STATIC` dynamics types. A wing node is a `BODY_STATIC` point riding the
   wing body, wing membership is carried by its station, and `set.quasi_static` no
   longer selects anything. `WING` is no longer re-exported. The logged aerodynamic
