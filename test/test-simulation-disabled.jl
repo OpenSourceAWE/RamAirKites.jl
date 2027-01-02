@@ -18,17 +18,8 @@ cp(ram_air_data_path(), data_path; force=true)
 set_data_path(data_path)
 
 set = Settings("system.yaml")
-sam = SymbolicAWEModel(set, create_ram_sys_struct(set))
-
-tether_set = Settings("system.yaml")
-tether_set.physical_model = "tether"
-tether_sam = SymbolicAWEModel(tether_set, create_tether_sys_struct(tether_set))
-init!(tether_sam)
-
-simple_set = Settings("system.yaml")
-simple_set.physical_model = "simple_ram"
-simple_sam = SymbolicAWEModel(simple_set, create_simple_ram_sys_struct(simple_set))
-init!(simple_sam)
+sys, transforms = create_ram_sys_struct(set)
+sam = SymbolicAWEModel(set, sys; transforms)
 
 original_set = Settings("system.yaml")
 
@@ -43,7 +34,7 @@ end
     @testset "Oscillating simulation" begin
         function test_for_peak_at_steering_freq(sam, steering_freq)
             dt = 0.01
-            sl, _ = sim_oscillate!(sam; total_time=5.0, steering_freq, dt)
+            sl = sim_oscillate!(sam; total_time=5.0, steering_freq, dt)
             @test sl.syslog.elevation[begin] ≈ deg2rad(set.elevation) atol=1e-2
             @test sl.syslog.azimuth[begin] ≈ deg2rad(set.azimuth) atol=1e-2
             @test sl.syslog.heading[begin] ≈ deg2rad(set.heading) atol=1e-2
@@ -74,11 +65,6 @@ end
         init!(sam)
         find_steady_state!(sam)
         test_for_peak_at_steering_freq(sam, 0.5)
-
-        init!(sam)
-        find_steady_state!(sam)
-        copy_to_simple!(sam, tether_sam, simple_sam)
-        test_for_peak_at_steering_freq(simple_sam, 0.5)
     end
 
     @testset "Turning simulation" begin
@@ -100,7 +86,7 @@ end
             init!(sam)
             find_steady_state!(sam)
             dt = 0.05
-            sl, _ = sim_turn!(sam; total_time=10.0, steering_time, steering_magnitude, dt)
+            sl = sim_turn!(sam; total_time=10.0, steering_time, steering_magnitude, dt)
             unwrap!(sl.syslog.heading)
             @test sl.syslog.heading[begin] ≈ 0.0 atol=1e-1
             return sl.syslog.heading[end]

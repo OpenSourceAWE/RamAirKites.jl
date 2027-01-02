@@ -9,14 +9,14 @@ while [[ $# -gt 0 ]]; do
         --version)
             shift
             if [[ $# -eq 0 ]]; then
-                echo "Error: --version requires an argument (e.g. +1.12 or +1.13)"
+                echo "Error: --version requires an argument (e.g. +1.13)"
                 exit 1
             fi
             version_override="$1"
             shift
             ;;
         --help|-h)
-            echo "Usage: $0 [--version +1.12|+1.13]"
+            echo "Usage: $0 [--version +1.13]"
             echo ""
             echo "Update one default manifest file for the RamAirKite.jl project."
             echo "Runs Pkg.update() on the main, examples, and test projects,"
@@ -24,14 +24,14 @@ while [[ $# -gt 0 ]]; do
             echo "Manifest-v<version>.toml.default file and commits it."
             echo ""
             echo "Options:"
-            echo "  --version +1.12|+1.13  Update manifest for a specific Julia version"
-            echo "                         (default: use the currently active Julia version)"
+            echo "  --version +1.13  Update manifest for a specific Julia version"
+            echo "                   (default: use the currently active Julia version)"
             echo "  --help, -h             Show this help message"
             exit 0
             ;;
         *)
             echo "Error: Unknown argument: $1"
-            echo "Usage: $0 [--version +1.12|+1.13]"
+            echo "Usage: $0 [--version +1.13]"
             echo "Try '$0 --help' for more information."
             exit 1
             ;;
