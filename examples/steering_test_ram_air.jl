@@ -151,7 +151,7 @@ function simulate(sam, logger, steps; plot=false)
         end
 
         if steering_active
-            # heading is in [-π, π], 0 = pointing toward ground station
+            # heading is in [-π, π], 0 = pointing to zenith, positive to the right
             last_heading = heading
             heading = sam.wings[1].heading
             if heading > π

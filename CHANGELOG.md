@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Changed
-- BREAKING: RamAirKite runs on SymbolicAWEModels 0.21, with KiteUtils 0.14,
+- BREAKING: RamAirKite runs on SymbolicAWEModels 0.21.1, with KiteUtils 0.15,
   VortexStepMethod 6.3.1 and KiteGeometry 0.8.5, which it depends on directly. A system is
   a KiteGeometry `SystemDefinition`: the factories and `create_sys_struct` return `(sys,
   transforms)`, built with `system_definition` and placed with `place!`, and a model is
@@ -11,6 +11,8 @@
   and read and set its values by field after `init!`: `sam.wings[1].heading`,
   `sam.winches[:power_winch].brake = true`; `sam.sys_struct` is gone. The examples load
   the YAML export with `load_authoring`.
+- A wing's `course` is 0° towards zenith and +90° to the right as seen from the ground
+  station, as its `heading` is. Logs written before keep the old zero, half a turn off.
 - BREAKING: `QUATERNION` and `REFINE` are no longer re-exported; the wing is
   `RIGID_DYNAMICS`. `SystemStructure` and `load_sys_struct_from_yaml` are no longer
   re-exported; `SystemDefinition`,

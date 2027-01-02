@@ -21,7 +21,7 @@ RamAirKiteMakieExt = "MakieControlPlots"
 
 [compat]
 KiteGeometry = "0.8.5"
-KiteUtils = "0.14"
-SymbolicAWEModels = "0.21"
+KiteUtils = "0.15"
+SymbolicAWEModels = "0.21.1"
 VortexStepMethod = "6.3.1"
 julia = "1.13"
